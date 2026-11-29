@@ -346,6 +346,7 @@ def retrieve(query: str, filters: dict | None = None, top_k: int = DEFAULT_TOP_K
     return r.search(query, filters, top_k, trace_id=trace_id)["results"]
 
 
+@traced_retriever(name="rag.retrieve_with_status")
 def retrieve_with_status(query: str, filters: dict | None = None, top_k: int = DEFAULT_TOP_K,
                          trace_id: str | None = None) -> dict:
     """Contract v1.1: same search as `retrieve()`, plus the structural evidence check.
@@ -363,6 +364,7 @@ def retrieve_with_status(query: str, filters: dict | None = None, top_k: int = D
                                  "request_id", "trace_id")}
 
 
+@traced_retriever(name="rag.retrieve_multi")
 def retrieve_multi(query: str, filters: dict | None = None, top_k: int = DEFAULT_TOP_K, trace_id: str | None = None,
                    subqueries: list[dict] | None = None, top_k_each: int | None = None) -> dict:
     """Contract v1.2: one search per target, merged (see rag/multi.py).
