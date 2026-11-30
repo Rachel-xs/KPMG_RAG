@@ -489,13 +489,26 @@ pc = check_coverage(tickers=llm_tickers or None,
 
 | Situation | Action |
 |---|---|
-| Pre-check `none` / `unresolved`, and a GraphRAG arm (graph or structured) covers the company and period, per that arm's `describe_corpus()` | Route to that arm. This is the one fallback |
-| Pre-check `none` / `unresolved`, and no backend covers it | Direct reply: not in the database, plus RAG's `available` list; no retrieval call |
+| Pre-check `all_hit` | Retrieve from RAG directly (`retrieve_with_status` / `retrieve_multi`). Structured or Graph only as the one fallback, or for ranking questions |
+| Pre-check `none` / `unresolved` | Check GraphRAG's coverage state for the company and period (§21.A.3.1) and act on it; no RAG retrieval call |
 | `partial` | Retrieve only the hits; say what is missing |
 | Ranking / filtering / time-series question | A deterministic tool (structured search); until that exists, a safe abstention |
 | RAG `ok` | Answer |
 | RAG `weak` / `empty` | One fallback to Graph or Structured |
 | Still insufficient after one fallback | Decline with the reason |
+
+**21.A.3.1 GraphRAG coverage states.** For a question RAG does not cover, the Agent reads each arm's
+`describe_corpus()` and puts the company and the requested period into exactly one state:
+
+| State | When | Agent action |
+|---|---|---|
+| `covered` | An arm's `describe_corpus()` lists the company **and** the requested period | Route to that arm (one call). This is the one fallback |
+| `period_unverified` | An arm lists the company, but its `describe_corpus()` does not confirm the requested period (or the question names no period and the arm reports none) | No retrieval call. Safe reply: the company is in the database, but data for that period could not be confirmed; list the periods the arm does report, if any. Never answer with figures from another period |
+| `unavailable` | The company is in a backend's configuration but cannot be served now: `on_hold`, not yet loaded, or `describe_corpus()` failed or timed out | No retrieval call. Direct reply: "not available yet" |
+| `uncovered` | Every arm's `describe_corpus()` answered, and neither RAG nor any arm lists the company | No retrieval call. Direct reply: not in the database, plus RAG's `available` list |
+
+`unavailable` and `uncovered` differ only in the message: "not yet" against "not covered". An arm whose
+`describe_corpus()` failed never counts as confirming `uncovered`. Every trace records the state and the arm.
 
 Coverage as of 11/28. RAG covers the 10 core companies (AAPL, CASY, MCK, MDT, MSFT, MU, NKE, NTAP, PH, TTWO).
 GraphRAG's pipeline configuration lists 16 companies
@@ -510,9 +523,9 @@ and periods its `describe_corpus()` reports; otherwise treat that arm as not cov
 
 | Ticker | In GraphRAG's configuration | Route |
 |---|---|---|
-| GOOGL, WMT, WDC | 20 filings each, FY2021–2026 | GraphRAG, for the arm(s) whose `describe_corpus()` lists them |
-| AMZN | 20 filings listed, not yet in the Neo4j graph | GraphRAG when loaded; until then a known coverage limitation |
-| CAH, INTC | `on_hold`: Data is fixing the section split | Neither backend: direct "not available yet" reply |
+| GOOGL, WMT, WDC | 20 filings each, FY2021–2026 | By §21.A.3.1. On 11/30, `describe_corpus()` listed WMT in the Graph arm without confirming FY2025, so "Walmart FY2025" is `period_unverified` |
+| AMZN | 20 filings listed; loading into Neo4j in progress | By §21.A.3.1: `covered` once `describe_corpus()` lists the period, `unavailable` before |
+| CAH, INTC | `on_hold`: Data is fixing the section split | `unavailable`: direct "not available yet" reply |
 
 Route on the ticker the Agent's query understanding returns, not on RAG's name matching. In `rule_based` mode the
 Agent matches these names (case-insensitive, allowing typos): GOOGL Alphabet, Google; AMZN Amazon, Amazon.com;
@@ -574,7 +587,8 @@ RAG_CHROMA_DIR=<absolute path>/chroma_C1      # the one index to retrieve from
 | Item | Status |
 |---|---|
 | Demo index and environment (§21.D) | Agents confirmed: `3abed1490b13`, with `RAG_INDEX_DIR` and `RAG_COVERAGE_MANIFEST` unset |
-| Routing (§21.A.3) | Agents implemented: CAH/INTC get a direct reply; GOOGL, AMZN, WMT, WDC go to GraphRAG |
+| Routing (§21.A.3) | Agents implemented: CAH/INTC get a direct reply; GOOGL, AMZN, WMT, WDC go to GraphRAG. 11/30: `all_hit` goes to RAG directly (MSFT FY2023: one vector call, 10 chunks accepted); Walmart FY2025 returns the `period_unverified` reply without retrieval; regression 200/200, Full233 cases 10/10 |
+| Coverage states (§21.A.3.1) | Added 11/30 at Agents' request: `covered`, `period_unverified`, `unavailable`, `uncovered` |
 | GraphRAG coverage (§21.A.3) | Clarified 11/28 at Agents' request: the 233-filing match is GraphRAG's configuration; deployed coverage is checked per arm with `describe_corpus()` |
 | Calculator (§21.B.6) | Agents implemented; cases 4 and 12 checked by RAG |
 | Evidence and citations (§21.B) | RAG checked Agents' PR #16 traces (all 150 evidence rows verbatim, citation fields complete) |
