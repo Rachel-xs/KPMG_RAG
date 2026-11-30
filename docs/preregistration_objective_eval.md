@@ -216,3 +216,16 @@ applied before the run); no re-running with a different seed.
   --expect-index-version 37c4eb2f1628 --gold set_C2.jsonl --filters gold` (01:52 ET; 100 API calls, $0.595) and
   `--filters precheck` (02:02 ET; 99 API calls, 1 question answered directly by the pre-check, $0.600). Answers returned
   to Eval before any analysis.
+- **Official results (Eval; their grader agreed with RAG's on every answer).** Strict sign is primary; in brackets,
+  ignoring the sign on cash outflows.
+  | Set | Gold filters | Pre-check filters |
+  |---|---|---|
+  | A, frozen 20 filings (11/30) | 130/150 = 0.867 (0.803–0.912) [136] | 113/150 = 0.753 (0.679–0.815) [115] |
+  | B, 645 filings (11/26) | 131/150 = 0.873 (0.811–0.917) [136] | 115/150 = 0.767 (0.693–0.827) [117] |
+  | C2, 645 filings (11/27) | 76/100 = 0.760 (0.668–0.833) [79] | 75/100 = 0.750 (0.657–0.825) [78] |
+
+  Frozen against full (A against B, paired, McNemar): gold filters 130 against 131 (discordant 3 and 4, p = 1.0);
+  pre-check 113 against 115 (16 and 18, p = 0.86). Every wrong value on the three sets (2 + 1 on A, 7 on B and C2) is
+  the consolidated line where the gold is the line attributable to the company. Analyses beyond those listed under
+  "Analyses (decided now)", including Eval's note that the pre-check on the frozen index declines 22 prior-period
+  questions whose figures are printed as comparatives in an indexed filing, are post hoc.
