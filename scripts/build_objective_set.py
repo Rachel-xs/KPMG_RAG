@@ -156,7 +156,10 @@ def attributable_line(metric_key: str, heading: str | None) -> bool:
     Net income: the heading says "attributable" (Eval 11/27). Shareholders' equity (Eval 11/30): it says
     "attributable", or it names an owner instead of being a generic total, for example "Total McKesson Corporation
     stockholders' deficit", "Total PepsiCo Common Shareholders' Equity", "ExxonMobil share of equity" or
-    "Total common shareholders' equity". On the 11/16 metric rows that is 340 of 2,168 equity rows (89 companies).
+    "Total common shareholders' equity". On the 11/16 metric rows, 370 of 2,168 equity rows (99 companies) are asked
+    as attributable: 30 by the word, 340 by an owner named. Known approximation (Eval 11/30): 10 rows from 4 companies
+    (PepsiCo, UHS, EQT, Bloom Energy) are "common" shareholders' equity, which differs from equity attributable to the
+    company where preferred stock exists.
     """
     h = re.sub(r"\s+", " ", (heading or "").replace("\u2019", "'").strip().lower())
     if "attributable" in h:
