@@ -68,7 +68,8 @@ All official scores are Eval's, on the frozen system. Details and intervals are 
 | XBRL A (150 questions, frozen 20 filings) | 130/150 = 0.867 with gold filters, 113/150 = 0.753 with the pre-check |
 | XBRL B (Set A's 150 questions on 645 filings) | 131/150 = 0.873 with gold filters, 115/150 = 0.767 with the pre-check. Against A: p = 1.0 and 0.86, so an index 28 times larger does not lower accuracy |
 | XBRL C2 (100 questions beyond the 10 core companies, 645 filings) | 76/100 = 0.760 with gold filters, 75/100 = 0.750 with the pre-check |
-| Robustness (messy wording, abstention) | Abstention 51/51; query-rewriting study (exploratory) in the report |
+| Messy wording (set D, 264 number questions, 11/17) | 208/264 = 0.788 with no filters, 216/264 = 0.818 with the pre-check, 231/264 = 0.875 with gold filters; all 29 unanswerable rewrites declined. Query-rewriting study (exploratory, 11/22) in the report |
+| Abstention (set E, 56 items, 11/17) | 51/51 declined, no invented answers; all 5 false premises corrected |
 | Reproducibility | A fresh clone and environment reproduces the dev numbers exactly (2026-11-26) |
 
 ## 6. Known issues and open items
