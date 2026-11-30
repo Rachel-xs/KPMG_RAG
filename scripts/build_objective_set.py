@@ -145,13 +145,36 @@ def sig_figs(display: str | None) -> int:
 ATTRIBUTABLE = {"net_income", "shareholders_equity"}  # lines a statement may print twice: consolidated and attributable
 
 
+# An equity total with no owner named: "Total stockholders' equity", "Total equity", "Shareholders' deficit", ...
+_GENERIC_EQUITY = re.compile(r"^(total )?((share|stock)holders'?|share ?owners'?)? ?(equity|deficit|deficiency|investment)"
+                             r"( \((deficit|equity)\))?$")
+
+
+def attributable_line(metric_key: str, heading: str | None) -> bool:
+    """True when the gold cell is the parent's line rather than the consolidated total.
+
+    Net income: the heading says "attributable" (Eval 11/27). Shareholders' equity (Eval 11/30): it says
+    "attributable", or it names an owner instead of being a generic total, for example "Total McKesson Corporation
+    stockholders' deficit", "Total PepsiCo Common Shareholders' Equity", "ExxonMobil share of equity" or
+    "Total common shareholders' equity". On the 11/16 metric rows that is 340 of 2,168 equity rows (89 companies).
+    """
+    h = re.sub(r"\s+", " ", (heading or "").replace("\u2019", "'").strip().lower())
+    if "attributable" in h:
+        return True
+    if metric_key != "shareholders_equity" or not h or _GENERIC_EQUITY.match(h):
+        return False
+    if re.search(r"noncontrolling|non-controlling|liabilities", h):
+        return False
+    return bool(re.search(r"equity|deficit|deficiency|investment", h))
+
+
 def question_text(r: dict) -> str:
     who = company_name(r["ticker"], r.get("company_name"))
     tail = f"{period_phrase(r)}? Answer in {answer_unit(r)[0]}."
     # Eval 11/27: when the gold cell is the "attributable to <company>" line, say so; "net income" alone also fits the
     # consolidated line printed above it (all 7 wrong values on sets B and C2 were that line). Sets A-C2 were built at
-    # 6b7d53b, before this wording, and rebuild unchanged from that commit.
-    if r["metric_key"] in ATTRIBUTABLE and "attributable" in (r.get("row_heading") or "").lower():
+    # 6b7d53b, before this wording, and rebuild unchanged from that commit. See attributable_line() for the rule.
+    if r["metric_key"] in ATTRIBUTABLE and attributable_line(r["metric_key"], r.get("row_heading")):
         return f"What was {LABEL[r['metric_key']]} attributable to {who} {tail}"
     poss = who if who.endswith("'s") else who + ("'" if who.endswith("s") else "'s")
     return f"What was {poss} {LABEL[r['metric_key']]} {tail}"
