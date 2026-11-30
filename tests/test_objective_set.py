@@ -3,6 +3,8 @@ import random
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import build_objective_set as B  # noqa: E402
 
@@ -93,3 +95,26 @@ def test_attributable_line_is_named_in_the_question():
     # unchanged when the gold line is not the attributable one, and for other metrics
     assert B.question_text(row(metric_key="net_income", row_heading="Net income")).startswith("What was Microsoft's net income ")
     assert B.question_text(row(row_heading="Revenue attributable to X")).startswith("What was Microsoft's total revenue ")
+
+
+@pytest.mark.parametrize("heading", [
+    "Total McKesson Corporation stockholders\u2019 deficit", "Total Republic Services, Inc. stockholders\u2019 equity",
+    "Total PepsiCo Common Shareholders\u2019 Equity", "ExxonMobil share of equity", "Total common shareholders' equity",
+    "Total MPC stockholders\u2019 equity", "Total Shareowners\u2019 Equity - The Kroger Co.", "Total parent equity"])
+def test_equity_line_naming_an_owner_is_asked_as_attributable(heading):
+    q = B.question_text(row(metric_key="shareholders_equity", period_kind="instant", period_start=None, row_heading=heading))
+    assert q.startswith("What was total shareholders' equity attributable to Microsoft as of March 31, 2026?")
+
+
+@pytest.mark.parametrize("heading", [
+    "Total stockholders\u2019 equity", "Total shareholders' equity", "Total equity", "TOTAL STOCKHOLDERS\u2019 EQUITY",
+    "Total stockholders' deficit", "Total shareholders\u2019 equity (deficit)", "Total shareholders\u2019 investment",
+    "Shareholders' equity", "", None])
+def test_generic_equity_total_keeps_the_plain_wording(heading):
+    q = B.question_text(row(metric_key="shareholders_equity", period_kind="instant", period_start=None, row_heading=heading))
+    assert q.startswith("What was Microsoft's total shareholders' equity as of March 31, 2026?")
+
+
+def test_net_income_rule_unchanged():
+    assert not B.attributable_line("net_income", "Net earnings of Kroger")
+    assert B.attributable_line("net_income", "Net income attributable to Medtronic")
