@@ -82,7 +82,7 @@ All official scores are Eval's, on the frozen system. Details and intervals are 
 **Open items at handoff:**
 - Agents' LLM-mode tests (query understanding and final answers) were deferred: all joint tests ran in `rule_based` mode.
 - GraphRAG had not yet loaded Amazon into its graph; CAH and INTC wait for Data's section-split fix.
-- Cell-level citations (`rag.cells`, contract §20) use RAG's own table parsing until Data publishes stable table and cell IDs.
+- Cell-level citations (`rag.cells`, contract §20) identify a cell by RAG's own table parsing (chunk_id plus row and column). Linking them to IDs in Data's database is a possible improvement, not a planned Data deliverable.
 - Data's section split failed for 10 filings of the 645 (CAH, CL, ILMN, INTC, JPM, USB); list sent to Data on 11/25.
 
 **Suggested next steps:**

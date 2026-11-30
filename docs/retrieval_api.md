@@ -458,7 +458,7 @@ pre-check → retrieval → answer → numbers → cells → explaining paragrap
 
 **Status: agreed by RAG and Agents on 11/27** (Agents: "aligned with §§A–D"), GraphRAG's coverage included. v1.3 is
 **additive**: no field, filter, return type or error of v1–v1.2 changes. It settles the §19 draft (pre-check) and records
-what RAG and Agents checked together on Agents' PR #16. §20 (cell citations) stays a draft until Data's cell IDs land.
+what RAG and Agents checked together on Agents' PR #16. §20 (cell citations) stays a draft: cells are identified by RAG's own table parsing, not by IDs from Data's database.
 
 ### 21.A Pre-check (`check_coverage`)
 
