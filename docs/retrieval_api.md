@@ -310,7 +310,7 @@ This document is contract **v1**, and `rag.contract.CONTRACT_VERSION == "v1"`. v
 | `section_id`, `section_path` | GraphRAG and UI asked for a section breadcrumb (View Sources) | optional keys |
 | `table_id`, `table_name` | tables are cited by name; groups the pieces of one table | optional keys |
 | `parent_id`, `parent_text` | small-to-big context: Gold v1 recall 0.852 → 0.890 at the same ~2.6k tokens | optional keys; the Agent passes `parent_text` to the reader instead of `text` |
-| LangSmith retriever span `rag.retrieve` (`rag/observability.py`) | the call shows up nested inside the Agent's LangGraph trace with query, filters, index_version, backend, trace_id and the returned documents (`parent_text` left out) | only when `LANGSMITH_TRACING=true` and `langsmith` is installed; otherwise a no-op |
+| LangSmith retriever spans `rag.retrieve`, and since 11/29 `rag.retrieve_with_status` and `rag.retrieve_multi` (`rag/observability.py`; the envelope spans also record `evidence_status`, `weak_reasons` and the sub-searches; return values unchanged) | the call shows up nested inside the Agent's LangGraph trace with query, filters, index_version, backend, trace_id and the returned documents (`parent_text` left out) | only when `LANGSMITH_TRACING=true` and `langsmith` is installed; otherwise a no-op |
 | Explicit note that `score` is not comparable across tools | GraphRAG gap doc | documentation only |
 
 Not in v1: abstention signal (to be agreed with Evaluation and GraphRAG), structured numeric facts (separate SQL tool, see the routing proposal), `char_start`/`char_end`.
