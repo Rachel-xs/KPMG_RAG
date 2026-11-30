@@ -65,8 +65,9 @@ All official scores are Eval's, on the frozen system. Details and intervals are 
 | Dev, Gold Set v2.2 (tuning set) | Numbers 0.935 (87/93) with `final_v1`; retrieval hybrid @10 0.850 |
 | Holdout A (40 sealed questions) | Numbers 28/30 = 0.933; unanswerable questions declined 5/5; all citations valid |
 | Holdout B (30 sealed questions) | Narrative answers stating every point 17/18 (`final_v2`); confirmed by a blind human review (two raters, 71/75 points agreed) |
-| XBRL B (Set A's 150 questions on 645 filings) | 0.873 with gold filters, 0.767 with the pre-check |
-| XBRL A, C2 | Returned 11/25 and 11/27; Eval's scores in the final report |
+| XBRL A (150 questions, frozen 20 filings) | 130/150 = 0.867 with gold filters, 113/150 = 0.753 with the pre-check |
+| XBRL B (Set A's 150 questions on 645 filings) | 131/150 = 0.873 with gold filters, 115/150 = 0.767 with the pre-check. Against A: p = 1.0 and 0.86, so an index 28 times larger does not lower accuracy |
+| XBRL C2 (100 questions beyond the 10 core companies, 645 filings) | 76/100 = 0.760 with gold filters, 75/100 = 0.750 with the pre-check |
 | Robustness (messy wording, abstention) | Abstention 51/51; query-rewriting study (exploratory) in the report |
 | Reproducibility | A fresh clone and environment reproduces the dev numbers exactly (2026-11-26) |
 
@@ -89,7 +90,8 @@ All official scores are Eval's, on the frozen system. Details and intervals are 
 1. BM25 statistics computed within the filtered filings (recovers the small loss at scale).
 2. An alias table for company names, and typo-tolerant period reading in the pre-check.
 3. Sub-searches for compound questions; separate retrieval of each filing for two-filing questions.
-4. Indexes for GraphRAG's extra companies once Data's fixes land (needs new gold questions to evaluate them).
+4. When the pre-check finds no filing for a prior period, fall back to the later filing that prints it as a comparative (Eval, XBRL A: up to 21 of the 22 prior-period questions the pre-check declines on the frozen index). Test on dev first.
+5. Indexes for GraphRAG's extra companies once Data's fixes land (needs new gold questions to evaluate them).
 
 ## 7. After the freeze
 
