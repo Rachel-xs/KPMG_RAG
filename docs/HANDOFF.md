@@ -31,7 +31,7 @@ answer step: quotes chunk `text` verbatim; figures computed by a deterministic c
 
 - **Data Engineering** owns the database (AWS RDS, PostgreSQL) of filings, sections, chunks and XBRL facts. RAG exports from it read-only and builds its own chunks and indexes.
 - **Agents** call RAG through `rag.retrieve` / `rag.coverage` (contract §21). Their repository: `yz5405/kpmg-agentic-backbone`.
-- **GraphRAG** covers 16 companies: RAG's 10, plus GOOGL, AMZN, WMT and WDC, plus CAH and INTC (on hold). For the 10 core companies it uses the same 233 filings as RAG's demo index. Their repository: `ZiyiClaudiaWang/KPMG-GraphRAG`.
+- **GraphRAG** covers 16 companies: RAG's 10, plus GOOGL, AMZN, WMT and WDC, plus CAH and INTC (on hold). For the 10 core companies its configuration lists the same 233 filings as RAG's demo index; what each GraphRAG arm (Graph, Structured) has actually loaded is checked with its `describe_corpus()` (on 11/28 the Neo4j graph held 20 filings). Their repository: `ZiyiClaudiaWang/KPMG-GraphRAG`.
 - **Evaluation** writes and seals the question sets, scores every run, and keeps the seeds. Their repository: `thomassong0604-oss/kpmg-eval`.
 
 ## 3. Index packages
@@ -68,7 +68,8 @@ All official scores are Eval's, on the frozen system. Details and intervals are 
 | XBRL A (150 questions, frozen 20 filings) | 130/150 = 0.867 with gold filters, 113/150 = 0.753 with the pre-check |
 | XBRL B (Set A's 150 questions on 645 filings) | 131/150 = 0.873 with gold filters, 115/150 = 0.767 with the pre-check. Against A: p = 1.0 and 0.86, so an index 28 times larger does not lower accuracy |
 | XBRL C2 (100 questions beyond the 10 core companies, 645 filings) | 76/100 = 0.760 with gold filters, 75/100 = 0.750 with the pre-check |
-| Robustness (messy wording, abstention) | Abstention 51/51; query-rewriting study (exploratory) in the report |
+| Messy wording (set D, 264 number questions, 11/17) | 208/264 = 0.788 with no filters, 216/264 = 0.818 with the pre-check, 231/264 = 0.875 with gold filters; all 29 unanswerable rewrites declined. Query-rewriting study (exploratory, 11/22) in the report |
+| Abstention (set E, 56 items, 11/17) | 51/51 declined, no invented answers; all 5 false premises corrected |
 | Reproducibility | A fresh clone and environment reproduces the dev numbers exactly (2026-11-26) |
 
 ## 6. Known issues and open items
@@ -83,7 +84,7 @@ All official scores are Eval's, on the frozen system. Details and intervals are 
 **Open items at handoff:**
 - Agents' LLM-mode tests (query understanding and final answers) were deferred: all joint tests ran in `rule_based` mode.
 - GraphRAG had not yet loaded Amazon into its graph; CAH and INTC wait for Data's section-split fix.
-- Cell-level citations (`rag.cells`, contract §20) use RAG's own table parsing until Data publishes stable table and cell IDs.
+- Cell-level citations (`rag.cells`, contract §20) identify a cell by RAG's own table parsing (chunk_id plus row and column). Linking them to IDs in Data's database is a possible improvement, not a planned Data deliverable.
 - Data's section split failed for 10 filings of the 645 (CAH, CL, ILMN, INTC, JPM, USB); list sent to Data on 11/25.
 
 **Suggested next steps:**
