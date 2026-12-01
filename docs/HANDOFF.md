@@ -31,7 +31,7 @@ answer step: quotes chunk `text` verbatim; figures computed by a deterministic c
 
 - **Data Engineering** owns the database (AWS RDS, PostgreSQL) of filings, sections, chunks and XBRL facts. RAG exports from it read-only and builds its own chunks and indexes.
 - **Agents** call RAG through `rag.retrieve` / `rag.coverage` (contract §21). Their repository: `yz5405/kpmg-agentic-backbone`.
-- **GraphRAG** covers 16 companies: RAG's 10, plus GOOGL, AMZN, WMT and WDC, plus CAH and INTC (on hold). For the 10 core companies its configuration lists the same 233 filings as RAG's demo index; what each GraphRAG arm (Graph, Structured) has actually loaded is checked with its `describe_corpus()` (on 11/28 the Neo4j graph held 20 filings). Their repository: `ZiyiClaudiaWang/KPMG-GraphRAG`.
+- **GraphRAG** covers 16 companies: RAG's 10, plus GOOGL, AMZN, WMT and WDC, plus CAH and INTC (on hold). For the 10 core companies its configuration lists the same 233 filings as RAG's demo index; what each GraphRAG arm (Graph, Structured) has actually loaded is checked with its `describe_corpus()` (Agents' check on 12/1: Graph 14 companies / 313 filings, Structured 10 companies / 20 filings). Their repository: `ZiyiClaudiaWang/KPMG-GraphRAG`.
 - **Evaluation** writes and seals the question sets, scores every run, and keeps the seeds. Their repository: `thomassong0604-oss/kpmg-eval`.
 
 ## 3. Index packages
@@ -83,7 +83,7 @@ All official scores are Eval's, on the frozen system. Details and intervals are 
 
 **Open items at handoff:**
 - Agents' LLM-mode tests (query understanding and final answers) were deferred: all joint tests ran in `rule_based` mode.
-- GraphRAG had not yet loaded Amazon into its graph; CAH and INTC wait for Data's section-split fix.
+- Amazon became accessible through GraphRAG's Graph search on 12/1; CAH and INTC still wait for Data's section-split fix.
 - Cell-level citations (`rag.cells`, contract §20) identify a cell by RAG's own table parsing (chunk_id plus row and column). Linking them to IDs in Data's database is a possible improvement, not a planned Data deliverable.
 - Data's section split failed for 10 filings of the 645 (CAH, CL, ILMN, INTC, JPM, USB); list sent to Data on 11/25.
 
