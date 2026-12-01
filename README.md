@@ -61,6 +61,7 @@ The older package `chroma_C1_persisted_7a7ad9801f86.zip` contains only `chroma_C
 | Variable | Needed for | Default |
 |---|---|---|
 | `OPENAI_API_KEY` | Answer generation (the reader); not for retrieval | none |
+| `OPENAI_BASE_URL` | The OpenAI endpoint; the team's key needs the US endpoint `https://us.api.openai.com/v1` | OpenAI's default |
 | `SEC_USER_AGENT` | SEC downloads (`rag/cli.py`) | none |
 | `RAG_BACKEND` | Which backend `retrieve()` uses | `chroma` (from `config.yaml`) |
 | `RAG_CHROMA_DIR` | The one index to retrieve from | `data/round1/chroma_C1` |
