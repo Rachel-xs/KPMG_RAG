@@ -43,7 +43,7 @@ answer step: quotes chunk `text` verbatim; figures computed by a deterministic c
 | `chroma_full233_v2_3abed1490b13.zip` | `3abed1490b13` | 318 MB | The demo index (233 filings, 10 companies) |
 | 645-filing index (folder `data/fullplus/`) | `37c4eb2f1628` | 3.6 GB | XBRL B/C and the scale analysis; rebuild with `scripts/build_full.sh` rather than copying |
 
-All packages are kept in `share/` on the RAG lead's machine and are passed on by direct message or drive link, never through GitHub. After unzipping, run `python scripts/repersist_chroma.py <dir>/chroma_C1 --check` before any use.
+The packages are on the team's shared Drive (folder **RAG indexes**, [link](https://drive.google.com/drive/folders/1mopiX3bbwslyksuy2oFHozyQ511YQaI5); access for practicum members), with a copy in `share/` on the RAG lead's machine. Never put them on GitHub. After unzipping, run `python scripts/repersist_chroma.py <dir>/chroma_C1 --check` before any use.
 
 ## 4. What may and may not be shared
 

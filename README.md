@@ -4,16 +4,37 @@ Retrieval over SEC 10-K and 10-Q filings for the KPMG practicum. The repo builds
 
 | | |
 |---|---|
+| Final version | Git tag `freeze-1130` (code freeze, 2026-11-30). After the freeze, only bug fixes and documentation |
 | Frozen systems | `final_v1` (`configs/final_v1.yaml`) and `final_v2` (`configs/final_v2.yaml`, longer narrative answers) |
 | Serving backend | Chroma (`rag/chroma_backend.py`); the custom NumPy/BM25 backend is kept as the Experiment 1 baseline |
-| Interface | [`docs/retrieval_api.md`](docs/retrieval_api.md) (contract v1–v1.2; v1.3 draft in review) |
+| Interface | [`docs/retrieval_api.md`](docs/retrieval_api.md): contract v1.3 (§21) is current, agreed with Agents |
 | Pre-registered evaluation | [`docs/preregistration_objective_eval.md`](docs/preregistration_objective_eval.md), including the run record of every independent test |
 | Data contract | [`docs/data_rag_schema_lock_v1.md`](docs/data_rag_schema_lock_v1.md) |
 | Handoff | [`docs/HANDOFF.md`](docs/HANDOFF.md): what is handed over, index packages, what may be shared, test results, open items |
 
+## How RAG fits with the other teams
+
+| Direction | Team | What | Where |
+|---|---|---|---|
+| In | Data Engineering | Filings, sections, chunks and XBRL facts, read-only from their database (AWS RDS, PostgreSQL) | `scripts/export_full_rds.py`; schema in [`docs/data_rag_schema_lock_v1.md`](docs/data_rag_schema_lock_v1.md) |
+| In | Evaluation | Question sets (dev, sealed holdout and XBRL sets) and the official grader | Grader pinned in `eval/vendor/` |
+| Out | Agents | `retrieve_with_status()`, `retrieve_multi()` and the pre-check `check_coverage()`: chunks with citations and an evidence status | Contract v1.3, [`docs/retrieval_api.md`](docs/retrieval_api.md) §21 |
+| Out | Evaluation | Answers of the frozen system (`answer_blocks.jsonl`, `per_question.csv`) for official scoring | Shared privately, never in Git |
+
+RAG has no code dependency on GraphRAG: Agents route the questions RAG does not cover to GraphRAG (contract §21.A.3).
+
+**Versions of other teams' work this depends on**
+
+| Team | Version | Used for |
+|---|---|---|
+| Evaluation | `thomassong0604-oss/kpmg-eval` @ `0fd5695` (copied into `eval/vendor/kpmg_eval`) | Scoring numeric answers, refusals and false premises exactly as Eval does |
+| Evaluation | `kpmg-eval`, Week 8 narrative judge (cloned next to this repo) | `scripts/run_eval_judge*.py` only |
+| Data | Round 1 snapshot (20 filings) and the 11/24 extraction of 233 / 645 filings | The three indexes below; each index records its `index_version` |
+| Agents | `yz5405/kpmg-agentic-backbone` calls RAG from `main` @ `68c8913` or later (tracing spans) | Serving; the query-rewriting study used their `d89208c` |
+
 ## Quick start: reproduce the frozen system on a new Mac
 
-These steps were checked from a fresh clone and a fresh environment on 2026-11-26 (main @ `76d653b`, Apple silicon). They take about 20 minutes, most of it the PyTorch download.
+These steps were checked from a fresh clone and a fresh environment on 2026-11-26 (main @ `76d653b`, Apple silicon), and re-checked in that environment on 2026-11-30 against the frozen code: every expected output below matched. They take about 20 minutes, most of it the PyTorch download.
 
 **1. Environment** (Miniforge; Python 3.13):
 
@@ -21,12 +42,12 @@ These steps were checked from a fresh clone and a fresh environment on 2026-11-2
 git clone https://github.com/Rachel-xs/KPMG_RAG.git && cd KPMG_RAG
 conda create -n kpmg python=3.13 -y && conda activate kpmg
 pip install -r requirements.txt          # or requirements-lock.txt for the exact versions we ran
-python -m pytest -q                      # expected: 193 passed, 1 skipped
+python -m pytest -q                      # expected: 227 passed, 1 skipped (228 passed with the optional langsmith package)
 ```
 
 The first retrieval downloads the embedding model `BAAI/bge-small-en-v1.5` (about 130 MB) from Hugging Face.
 
-**2. Frozen index.** The index is not in Git: it holds filing text, which stays off public repositories. Ask the RAG team for `round1_frozen_7a7ad9801f86_full.zip` (43 MB; SHA-256 `1903a19f4145dd25eb0e9d3b39d8572de1f0195f2163b4ee4a578aaf81d7fc3a`) and unzip it inside `data/`:
+**2. Frozen index.** The index is not in Git: it holds filing text and Data's internal IDs. Download `round1_frozen_7a7ad9801f86_full.zip` (43 MB; SHA-256 `1903a19f4145dd25eb0e9d3b39d8572de1f0195f2163b4ee4a578aaf81d7fc3a`) from the team's shared Drive (folder: **RAG indexes**, [link](https://drive.google.com/drive/folders/1mopiX3bbwslyksuy2oFHozyQ511YQaI5); access for practicum members) and unzip it inside `data/`:
 
 ```bash
 cd data && unzip round1_frozen_7a7ad9801f86_full.zip && cd ..
@@ -35,7 +56,19 @@ cd data && unzip round1_frozen_7a7ad9801f86_full.zip && cd ..
 
 The older package `chroma_C1_persisted_7a7ad9801f86.zip` contains only `chroma_C1`. That is enough for serving, but the evaluation scripts below also need `index_C1`.
 
-**3. Keys.** Copy `.env.example` to `.env`, then fill in `SEC_USER_AGENT` and `OPENAI_API_KEY`. The key is needed only for answer generation, not for retrieval. Never commit `.env` or send it over Slack.
+**3. Environment variables.** Copy `.env.example` to `.env` and fill in what you need. Never commit `.env` or send it over Slack; ask the owner of a credential for it privately.
+
+| Variable | Needed for | Default |
+|---|---|---|
+| `OPENAI_API_KEY` | Answer generation (the reader); not for retrieval | none |
+| `SEC_USER_AGENT` | SEC downloads (`rag/cli.py`) | none |
+| `RAG_BACKEND` | Which backend `retrieve()` uses | `chroma` (from `config.yaml`) |
+| `RAG_CHROMA_DIR` | The one index to retrieve from | `data/round1/chroma_C1` |
+| `RAG_INDEX_DIR`, `RAG_COVERAGE_MANIFEST` | Leave unset (custom baseline and pre-check overrides only) | unset |
+| `RAG_DEVICE` | `cpu`, `mps` or `cuda` for the embedding model | `cpu` |
+| `RAG_LOG_DIR` | Folder for retrieval logs | none |
+| `LANGSMITH_TRACING` | `true` to record `rag.*` spans inside the Agent's LangSmith trace | off |
+| `RDS_HOST`, `RDS_PORT`, `RDS_DB`, `RDS_USER`, `RDS_PASSWORD`, `RDS_SSLROOTCERT` | Exporting from Data's database (index builds only); credentials from the Data team | none |
 
 **4. Check the index and reproduce the dev numbers:**
 
@@ -61,7 +94,15 @@ If all three match, you have the system that produced the reported results. Retr
 | Full, 10 companies | `3abed1490b13` | 233 filings, the same 10 companies, FY2021–2027, 37,957 chunks | The demo (any year for the 10 companies); given to Agents |
 | Full plus | `37c4eb2f1628` | 645 filings, 261 companies, 102,760 chunks | XBRL B and C, and the scale analysis only; not for the demo |
 
-The 10 companies are AAPL, CASY, MCK, MDT, MSFT, MU, NKE, NTAP, PH and TTWO. Indexes come as zip packages from the RAG team (`share/` on the RAG lead's machine), never through GitHub. Indexes over about 33,000 chunks need the paged Chroma read (PR #37, main `6a7b001` or later).
+The 10 companies are AAPL, CASY, MCK, MDT, MSFT, MU, NKE, NTAP, PH and TTWO. Indexes are never put on GitHub. Download them from the shared Drive (folder **RAG indexes**, [link](https://drive.google.com/drive/folders/1mopiX3bbwslyksuy2oFHozyQ511YQaI5)), unzip, and run `python scripts/repersist_chroma.py <dir>/chroma_C1 --check` before use:
+
+| Package | Size | SHA-256 | Unzip to |
+|---|---|---|---|
+| `round1_frozen_7a7ad9801f86_full.zip` | 43 MB | `1903a19f…fc3a` | `data/` (gives `data/round1/index_C1` and `chroma_C1`) |
+| `chroma_full233_v2_3abed1490b13.zip` | 318 MB | see `docs/HANDOFF.md` | any folder; point `RAG_CHROMA_DIR` at its `chroma_C1` |
+| 645-filing index `37c4eb2f1628` | 3.6 GB | not packaged | rebuild with `scripts/build_full.sh` (needs Data's database access) |
+
+The embedding model (`BAAI/bge-small-en-v1.5`, about 130 MB) downloads from Hugging Face on first use. Indexes over about 33,000 chunks need the paged Chroma read (PR #37, main `6a7b001` or later).
 
 ## Serving `retrieve()` (Agent team)
 
@@ -84,7 +125,7 @@ retrieve_with_status("Microsoft total revenue Q3 FY2026",
 ```
 
 - `retrieve_with_status()` returns the chunks plus `evidence_status` (`ok` / `weak` / `empty`); `retrieve_multi()` runs one sub-search per company or filing for comparisons. The frozen systems read the top 15.
-- `check_coverage()` is the deterministic pre-check. It answers "is this company and period in the corpus?" before any retrieval; see contract §19 and the v1.3 draft for the statuses and the routing rules.
+- `check_coverage()` is the deterministic pre-check. It answers "is this company and period in the corpus?" before any retrieval; see contract §21 for the statuses and the routing rules.
 - LangChain users: `rag.langchain_tool.make_sec_retrieval_tool()` wraps the same call as a `StructuredTool`.
 
 Chunk `text` is the exact stored text and must be quoted as is. Anything derived (extracted values, inferred periods) belongs in a separate field. Calculations go through a deterministic tool, not the language model.
@@ -130,12 +171,23 @@ tests/      unit and contract tests (also run against the mock in mock/)
 mock/       stand-alone mock retriever with the same contract, for other teams
 ```
 
-## Known limitations
+## Known issues and open items
+
+**Limitations of the frozen system**
 
 - The frozen corpus is small: 20 filings. The 233- and 645-filing indexes rank slightly lower with filters (dev 0.835 against 0.850 at k = 10) and much lower without them (0.354), so the pre-check's filters are required at scale.
 - On larger corpora, company-name matching needs an alias table: on the 645-filing index, "Amazon" does not resolve and "Cardinal Health" also matches Carnival.
 - Period words with typos are not read, and compound questions are not split into sub-searches.
 - Exhibits (Exhibit 21) and note tables are not indexed; relationship questions go to GraphRAG.
 - In the 645-filing index, 10 filings from six companies (CAH, CL, ILMN, INTC, JPM, USB) have most of their text under section `unknown`, because Data's section split failed for them. Retrieval still works; the section labels are missing.
+
+**Not finished or not tested**
+- Agents' LLM mode (LLM query understanding and LLM answers) has not been tested with RAG: every joint test ran in `rule_based` mode.
+- The 233-filing demo index was evaluated on dev retrieval only (identical to the frozen index with filters); every independent score is on the frozen or the 645-filing index.
+- RAG covers the 10 core companies only. GraphRAG's extra companies (GOOGL, AMZN, WMT, WDC; CAH and INTC on hold) are routed to GraphRAG and have no RAG index or gold questions.
+- Cell-level citations (contract §20) use RAG's own table parsing; they are not linked to IDs in Data's database.
+- The answer model ignores `temperature=0`, so repeated runs vary by about one question in 93.
+
+**Future work** (none of it is in the frozen system): BM25 statistics within the filtered filings; an alias table for company names; typo-tolerant period words; sub-searches for compound questions and two-filing questions; a pre-check fallback to the later filing that prints a prior period as a comparative (Eval, XBRL A). Details in [`docs/HANDOFF.md`](docs/HANDOFF.md) §6.
 
 Full results, limitations and future work are in the final report.
