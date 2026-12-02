@@ -100,7 +100,7 @@ The 10 companies are AAPL, CASY, MCK, MDT, MSFT, MU, NKE, NTAP, PH and TTWO. Ind
 | Package | Size | SHA-256 | Unzip to |
 |---|---|---|---|
 | `round1_frozen_7a7ad9801f86_full.zip` | 43 MB | `1903a19f…fc3a` | `data/` (gives `data/round1/index_C1` and `chroma_C1`) |
-| `chroma_full233_v2_3abed1490b13.zip` | 318 MB | see `docs/HANDOFF.md` | any folder; point `RAG_CHROMA_DIR` at its `chroma_C1` |
+| `chroma_full233_v2_3abed1490b13.zip` | 318 MB | `23a62928…be99` (full value in `docs/HANDOFF.md`) | any folder; point `RAG_CHROMA_DIR` at its `chroma_C1` |
 | 645-filing index `37c4eb2f1628` | 3.6 GB | not packaged | rebuild with `scripts/build_full.sh` (needs Data's database access) |
 
 The embedding model (`BAAI/bge-small-en-v1.5`, about 130 MB) downloads from Hugging Face on first use. Indexes over about 33,000 chunks need the paged Chroma read (PR #37, main `6a7b001` or later).

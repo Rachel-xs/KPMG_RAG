@@ -40,7 +40,7 @@ answer step: quotes chunk `text` verbatim; figures computed by a deterministic c
 |---|---|---|---|
 | `round1_frozen_7a7ad9801f86_full.zip` | `7a7ad9801f86` | 43 MB | Evaluation and reproduction (`index_C1` + `chroma_C1`). SHA-256 `1903a19f4145dd25eb0e9d3b39d8572de1f0195f2163b4ee4a578aaf81d7fc3a` |
 | `chroma_C1_persisted_7a7ad9801f86.zip` | `7a7ad9801f86` | 35 MB | Serving only (`chroma_C1`); superseded by the full package above |
-| `chroma_full233_v2_3abed1490b13.zip` | `3abed1490b13` | 318 MB | The demo index (233 filings, 10 companies) |
+| `chroma_full233_v2_3abed1490b13.zip` | `3abed1490b13` | 318 MB (317,859,701 bytes) | The demo index (233 filings, 10 companies). SHA-256 `23a62928c5507b51bc7a777c2ddeb8b6bb70c843fe20154e642f9b7b0b0bbe99`. Also in the same Drive folder as 13 parts of 24 MiB (`full233_parts/`, with `SHA256SUMS.txt` and `REASSEMBLE.txt`) for runners that cannot download large files |
 | 645-filing index (folder `data/fullplus/`) | `37c4eb2f1628` | 3.6 GB | XBRL B/C and the scale analysis; rebuild with `scripts/build_full.sh` rather than copying |
 
 The packages are on the team's shared Drive (folder **RAG indexes**, [link](https://drive.google.com/drive/folders/1mopiX3bbwslyksuy2oFHozyQ511YQaI5); access for practicum members), with a copy in `share/` on the RAG lead's machine. Never put them on GitHub. After unzipping, run `python scripts/repersist_chroma.py <dir>/chroma_C1 --check` before any use.
