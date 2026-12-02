@@ -34,13 +34,13 @@ RAG has no code dependency on GraphRAG: Agents route the questions RAG does not 
 
 ## Quick start: reproduce the frozen system on a new Mac
 
-These steps were checked from a fresh clone and a fresh environment on 2026-11-26 (main @ `76d653b`, Apple silicon), and re-checked in that environment on 2026-11-30 against the frozen code: every expected output below matched. They take about 20 minutes, most of it the PyTorch download.
+These steps were checked from a fresh clone and a fresh environment on 2026-11-26 (main @ `76d653b`, Apple silicon), and re-checked in that environment on 2026-11-30 against the frozen code: every expected output below matched. On 2026-12-01 a team member outside RAG reproduced `freeze-1130` from these steps on her own MacBook Air, with the same results. They take about 20 minutes, most of it the PyTorch download.
 
 **1. Environment** (Miniforge; Python 3.13):
 
 ```bash
 git clone https://github.com/Rachel-xs/KPMG_RAG.git && cd KPMG_RAG
-conda create -n kpmg python=3.13 -y && conda activate kpmg
+conda create -n kpmg python=3.13 -y && conda activate kpmg   # if conda is not found: conda init zsh, then reopen the terminal
 pip install -r requirements.txt          # or requirements-lock.txt for the exact versions we ran
 python -m pytest -q                      # expected: 227 passed, 1 skipped (228 passed with the optional langsmith package)
 ```
@@ -50,7 +50,7 @@ The first retrieval downloads the embedding model `BAAI/bge-small-en-v1.5` (abou
 **2. Frozen index.** The index is not in Git: it holds filing text and Data's internal IDs. Download `round1_frozen_7a7ad9801f86_full.zip` (43 MB; SHA-256 `1903a19f4145dd25eb0e9d3b39d8572de1f0195f2163b4ee4a578aaf81d7fc3a`) from the team's shared Drive (folder: **RAG indexes**, [link](https://drive.google.com/drive/folders/1mopiX3bbwslyksuy2oFHozyQ511YQaI5); access for practicum members) and unzip it inside `data/`:
 
 ```bash
-cd data && unzip round1_frozen_7a7ad9801f86_full.zip && cd ..
+mkdir -p data && cd data && unzip round1_frozen_7a7ad9801f86_full.zip && cd ..   # data/ is not in Git
 # -> data/round1/index_C1 (chunks, BM25, embeddings, meta) and data/round1/chroma_C1 (Chroma store)
 ```
 
@@ -61,6 +61,7 @@ The older package `chroma_C1_persisted_7a7ad9801f86.zip` contains only `chroma_C
 | Variable | Needed for | Default |
 |---|---|---|
 | `OPENAI_API_KEY` | Answer generation (the reader); not for retrieval | none |
+| `OPENAI_BASE_URL` | The OpenAI endpoint; the team's key needs the US endpoint `https://us.api.openai.com/v1` | OpenAI's default |
 | `SEC_USER_AGENT` | SEC downloads (`rag/cli.py`) | none |
 | `RAG_BACKEND` | Which backend `retrieve()` uses | `chroma` (from `config.yaml`) |
 | `RAG_CHROMA_DIR` | The one index to retrieve from | `data/round1/chroma_C1` |
