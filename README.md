@@ -34,7 +34,7 @@ RAG has no code dependency on GraphRAG: Agents route the questions RAG does not 
 
 ## Quick start: reproduce the frozen system on a new Mac
 
-These steps were checked from a fresh clone and a fresh environment on 2026-11-26 (main @ `76d653b`, Apple silicon), and re-checked in that environment on 2026-11-30 against the frozen code: every expected output below matched. On 2026-12-01 a team member outside RAG reproduced `freeze-1130` from these steps on her own MacBook Air, with the same results. They take about 20 minutes, most of it the PyTorch download.
+These steps were checked from a fresh clone and a fresh environment on 2026-11-26 (main @ `76d653b`, Apple silicon), and re-checked in that environment on 2026-11-30 against the frozen code: every expected output below matched. On 2026-12-01 and 12-02 two team members outside RAG reproduced `freeze-1130` from these steps, each on their own MacBook, with the same results. They take about 20 minutes, most of it the PyTorch download.
 
 **1. Environment** (Miniforge; Python 3.13):
 
@@ -183,6 +183,7 @@ mock/       stand-alone mock retriever with the same contract, for other teams
 - In the 645-filing index, 10 filings from six companies (CAH, CL, ILMN, INTC, JPM, USB) have most of their text under section `unknown`, because Data's section split failed for them. Retrieval still works; the section labels are missing.
 
 **Not finished or not tested**
+- Setup and reproduction were tested on macOS with Apple silicon only (three Macs); Windows and Linux were not tested.
 - Agents' LLM mode (LLM query understanding and LLM answers) has not been tested with RAG: every joint test ran in `rule_based` mode.
 - The 233-filing demo index was evaluated on dev retrieval only (identical to the frozen index with filters); every independent score is on the frozen or the 645-filing index.
 - RAG covers the 10 core companies only. GraphRAG's extra companies (GOOGL, AMZN, WMT, WDC; CAH and INTC on hold) are routed to GraphRAG and have no RAG index or gold questions.

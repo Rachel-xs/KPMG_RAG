@@ -70,7 +70,7 @@ All official scores are Eval's, on the frozen system. Details and intervals are 
 | XBRL C2 (100 questions beyond the 10 core companies, 645 filings) | 76/100 = 0.760 with gold filters, 75/100 = 0.750 with the pre-check |
 | Messy wording (set D, 264 number questions, 11/17) | 208/264 = 0.788 with no filters, 216/264 = 0.818 with the pre-check, 231/264 = 0.875 with gold filters; all 29 unanswerable rewrites declined. Query-rewriting study (exploratory, 11/22) in the report |
 | Abstention (set E, 56 items, 11/17) | 51/51 declined, no invented answers; all 5 false premises corrected |
-| Reproducibility | A fresh clone and environment reproduces the dev numbers exactly (2026-11-26; re-checked 2026-11-30). Independent check on 2026-12-01 by a team member outside RAG, on her own laptop from the README: tests, index check, dev retrieval and the reader all matched |
+| Reproducibility | A fresh clone and environment reproduces the dev numbers exactly (2026-11-26; re-checked 2026-11-30). Independent checks on 2026-12-01 and 12-02 by two team members outside RAG, each on their own laptop from the README: tests, index check, dev retrieval and the reader all matched. Since 12/2 the tests ignore a local `.env` (PR #50) |
 
 ## 6. Known issues and open items
 
